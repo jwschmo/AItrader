@@ -1,0 +1,78 @@
+global:
+  scrape_interval: 15s
+  evaluation_interval: 15s
+  external_labels:
+    cluster: 'hedgefundflow'
+    environment: 'production'
+
+# Alerting configuration
+alerting:
+  alertmanagers:
+    - static_configs:
+        - targets:
+            - alertmanager:9093
+
+# Rule files
+rule_files:
+  - "alerts/*.yml"
+
+# Scrape configurations
+scrape_configs:
+  # Prometheus self-monitoring
+  - job_name: 'prometheus'
+    static_configs:
+      - targets: ['localhost:9090']
+
+  # Backend microservices
+  - job_name: 'api-gateway'
+    static_configs:
+      - targets: ['api-gateway:8000']
+    metrics_path: '/metrics'
+
+  - job_name: 'macro-engine'
+    static_configs:
+      - targets: ['macro-engine:8001']
+    metrics_path: '/metrics'
+
+  - job_name: 'rrg-service'
+    static_configs:
+      - targets: ['rrg-service:8002']
+    metrics_path: '/metrics'
+
+  - job_name: 'volsurface-service'
+    static_configs:
+      - targets: ['volsurface-service:8003']
+    metrics_path: '/metrics'
+
+  - job_name: 'trade-constructor'
+    static_configs:
+      - targets: ['trade-constructor:8004']
+    metrics_path: '/metrics'
+
+  - job_name: 'risk-engine'
+    static_configs:
+      - targets: ['risk-engine:8005']
+    metrics_path: '/metrics'
+
+  - job_name: 'data-ingestion'
+    static_configs:
+      - targets: ['data-ingestion:8006']
+    metrics_path: '/metrics'
+
+  - job_name: 'auth-service'
+    static_configs:
+      - targets: ['auth-service:8007']
+    metrics_path: '/metrics'
+
+  # Infrastructure
+  - job_name: 'postgres'
+    static_configs:
+      - targets: ['postgres-exporter:9187']
+
+  - job_name: 'redis'
+    static_configs:
+      - targets: ['redis-exporter:9121']
+
+  - job_name: 'node-exporter'
+    static_configs:
+      - targets: ['node-exporter:9100']

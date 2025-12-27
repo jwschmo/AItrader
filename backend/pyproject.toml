@@ -1,0 +1,189 @@
+[build-system]
+requires = ["setuptools>=68.0", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "hedgefundflow-backend"
+version = "0.1.0"
+description = "HedgeFundFlow Backend Microservices"
+authors = [
+    {name = "John Schmotzer", email = "john@hedgefundflow.com"}
+]
+requires-python = ">=3.11"
+dependencies = [
+    # Core Framework
+    "fastapi>=0.109.0",
+    "uvicorn[standard]>=0.27.0",
+    "pydantic>=2.5.0",
+    "pydantic-settings>=2.1.0",
+
+    # Database
+    "sqlalchemy>=2.0.25",
+    "asyncpg>=0.29.0",
+    "psycopg2-binary>=2.9.9",
+    "alembic>=1.13.1",
+
+    # Redis & Caching
+    "redis>=5.0.1",
+    "hiredis>=2.3.2",
+
+    # Message Queue & Task Processing
+    "celery>=5.3.6",
+    "kombu>=5.3.5",
+
+    # HTTP Client
+    "httpx>=0.26.0",
+    "aiohttp>=3.9.1",
+
+    # Data Processing
+    "pandas>=2.1.4",
+    "numpy>=1.26.3",
+    "scipy>=1.11.4",
+
+    # Financial Data
+    "yfinance>=0.2.35",
+    "polygon-api-client>=1.12.4",
+
+    # Machine Learning
+    "scikit-learn>=1.4.0",
+    "torch>=2.1.2",
+
+    # Options Pricing & Greeks
+    "py_vollib>=1.0.1",
+    "QuantLib>=1.32",
+
+    # Monitoring & Logging
+    "prometheus-client>=0.19.0",
+    "python-json-logger>=2.0.7",
+    "structlog>=24.1.0",
+
+    # Security & Auth
+    "python-jose[cryptography]>=3.3.0",
+    "passlib[bcrypt]>=1.7.4",
+    "python-multipart>=0.0.6",
+
+    # Validation & Serialization
+    "marshmallow>=3.20.1",
+    "python-dateutil>=2.8.2",
+
+    # Cloud Storage
+    "boto3>=1.34.24",
+    "minio>=7.2.3",
+
+    # Configuration
+    "python-dotenv>=1.0.0",
+    "pyyaml>=6.0.1",
+
+    # Utilities
+    "pytz>=2023.3",
+    "tenacity>=8.2.3",
+]
+
+[project.optional-dependencies]
+dev = [
+    # Testing
+    "pytest>=7.4.4",
+    "pytest-asyncio>=0.23.3",
+    "pytest-cov>=4.1.0",
+    "pytest-mock>=3.12.0",
+    "httpx>=0.26.0",  # for TestClient
+    "fakeredis>=2.21.0",
+
+    # Code Quality
+    "black>=24.1.1",
+    "isort>=5.13.2",
+    "flake8>=7.0.0",
+    "mypy>=1.8.0",
+    "pylint>=3.0.3",
+
+    # Type Stubs
+    "types-redis>=4.6.0.20240106",
+    "types-pytz>=2023.3.1.1",
+    "types-PyYAML>=6.0.12.12",
+
+    # Development Tools
+    "ipython>=8.20.0",
+    "jupyter>=1.0.0",
+    "ipdb>=0.13.13",
+]
+
+[tool.setuptools]
+packages = ["services", "shared"]
+
+[tool.black]
+line-length = 100
+target-version = ['py311']
+include = '\.pyi?$'
+extend-exclude = '''
+/(
+  # directories
+  \.eggs
+  | \.git
+  | \.hg
+  | \.mypy_cache
+  | \.tox
+  | \.venv
+  | build
+  | dist
+)/
+'''
+
+[tool.isort]
+profile = "black"
+line_length = 100
+multi_line_output = 3
+include_trailing_comma = true
+force_grid_wrap = 0
+use_parentheses = true
+ensure_newline_before_comments = true
+
+[tool.mypy]
+python_version = "3.11"
+warn_return_any = true
+warn_unused_configs = true
+disallow_untyped_defs = true
+disallow_incomplete_defs = true
+check_untyped_defs = true
+no_implicit_optional = true
+warn_redundant_casts = true
+warn_unused_ignores = true
+warn_no_return = true
+strict_equality = true
+
+[[tool.mypy.overrides]]
+module = [
+    "celery.*",
+    "polygon.*",
+    "yfinance.*",
+    "py_vollib.*",
+    "QuantLib.*",
+]
+ignore_missing_imports = true
+
+[tool.pytest.ini_options]
+minversion = "7.0"
+addopts = "-ra -q --strict-markers --cov=. --cov-report=html --cov-report=term-missing"
+testpaths = [
+    "tests",
+]
+asyncio_mode = "auto"
+python_files = "test_*.py"
+python_classes = "Test*"
+python_functions = "test_*"
+
+[tool.coverage.run]
+omit = [
+    "*/tests/*",
+    "*/migrations/*",
+    "*/__pycache__/*",
+]
+
+[tool.coverage.report]
+exclude_lines = [
+    "pragma: no cover",
+    "def __repr__",
+    "raise AssertionError",
+    "raise NotImplementedError",
+    "if __name__ == .__main__.:",
+    "if TYPE_CHECKING:",
+]
